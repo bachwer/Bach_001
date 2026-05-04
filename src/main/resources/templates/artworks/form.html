@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${artwork.id == null ? 'Thêm mới' : 'Cập nhật'} + ' Tác phẩm'"></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .error { color: red; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+<div class="container mt-4">
+  <h1 th:text="${artwork.id == null ? 'Thêm mới Tác phẩm' : 'Cập nhật Tác phẩm'}"></h1>
+
+  <form th:action="@{${artwork.id == null ? '/artworks/add' : '/artworks/edit/' + artwork.id}}"
+        th:object="${artwork}" method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label for="title" class="form-label">Tên tác phẩm (*)</label>
+      <input type="text" class="form-control" id="title" th:field="*{title}"
+             placeholder="Nhập tên tác phẩm (5-150 ký tự)">
+      <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+    </div>
+
+    <div class="mb-3">
+      <label for="artist" class="form-label">Họa sĩ (*)</label>
+      <input type="text" class="form-control" id="artist" th:field="*{artist}"
+             placeholder="Nhập tên họa sĩ">
+      <div class="error" th:if="${#fields.hasErrors('artist')}" th:errors="*{artist}"></div>
+    </div>
+
+    <div class="mb-3">
+      <label for="price" class="form-label">Giá</label>
+      <input type="number" step="0.01" class="form-control" id="price" th:field="*{price}"
+             placeholder="Nhập giá">
+    </div>
+
+    <div class="mb-3">
+      <label for="releaseDate" class="form-label">Ngày phát hành (*)</label>
+      <input type="text" class="form-control" id="releaseDate" th:field="*{releaseDate}"
+             placeholder="dd/MM/yyyy">
+      <div class="error" th:if="${#fields.hasErrors('releaseDate')}" th:errors="*{releaseDate}"></div>
+      <small class="form-text text-muted">Định dạng: dd/MM/yyyy, không được là ngày tương lai.</small>
+    </div>
+
+    <div class="mb-3">
+      <label for="category" class="form-label">Danh mục</label>
+      <select class="form-select" id="category" th:field="*{category.id}">
+        <option value="0">-- Chọn danh mục --</option>
+        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="imageFile" class="form-label">Ảnh bìa</label>
+      <input class="form-control" type="file" id="imageFile" name="imageFile" accept="image/*">
+      <div th:if="${artwork.coverImage}">
+        <img th:src="@{'/uploads/' + ${artwork.coverImage}}" alt="cover" style="max-height:120px;margin-top:10px;"/>
+      </div>
+    </div>
+
+    <div class="mb-3 form-check">
+      <input type="checkbox" class="form-check-input" id="status" th:field="*{status}">
+      <label class="form-check-label" for="status">Hiển thị</label>
+    </div>
+
+    <div class="mb-3">
+      <!-- legacy note: date field replaced by releaseDate -->
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <span th:text="${artwork.id == null ? 'Thêm mới' : 'Cập nhật'}"></span>
+    </button>
+    <a th:href="@{/artworks}" class="btn btn-secondary">Quay lại</a>
+  </form>
+</div>
+</body>
+</html>
